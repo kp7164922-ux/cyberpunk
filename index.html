@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyberpunk Neon Runner 3D | Endless Synthwave Action</title>
+  <meta name="description" content="High-speed 3D Cyberpunk Endless Runner game built with Three.js and WebGL. Dodge obstacles, collect cores, and hit hyper-boost in a neon synthwave world.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 3D Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Glitch / Visual Effects Overlay -->
+  <div id="fx-overlay"></div>
+
+  <!-- START SCREEN -->
+  <div id="start-screen" class="ui-screen active">
+    <div class="cyber-card">
+      <div class="cyber-logo-wrapper">
+        <h1 class="cyber-title" data-text="CYBERPUNK">CYBERPUNK</h1>
+        <div class="cyber-subtitle">NEON RUNNER 3D</div>
+      </div>
+      
+      <p class="cyber-description">
+        Pilot your high-speed hovercraft through the grid. Dodge cyber walls & rogue drones, collect data cores, and trigger hyper-nitro boost!
+      </p>
+
+      <div class="high-score-banner">
+        <span>TOP PILOT SCORE:</span>
+        <strong id="start-high-score">00,000</strong>
+      </div>
+
+      <div class="controls-overview">
+        <div class="control-item">
+          <kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd>
+          <span>Steer Left / Right</span>
+        </div>
+        <div class="control-item">
+          <kbd>SPACE</kbd>
+          <span>Hyper Nitro Boost</span>
+        </div>
+        <div class="control-item">
+          <kbd>ESC</kbd> or <kbd>P</kbd>
+          <span>Pause Game</span>
+        </div>
+      </div>
+
+      <button id="btn-start" class="cyber-button primary">
+        <span class="btn-glitch"></span>
+        <span class="btn-text">LAUNCH RUNNER</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="ui-hud hidden">
+    <!-- Top Bar Telemetry -->
+    <div class="hud-top-bar">
+      <div class="hud-stat-box score-box">
+        <div class="stat-label">SCORE</div>
+        <div id="hud-score" class="stat-value">000,000</div>
+      </div>
+
+      <div class="hud-stat-box multiplier-box">
+        <div class="stat-label">MULTIPLIER</div>
+        <div id="hud-multiplier" class="stat-value neon-pink">x1</div>
+      </div>
+
+      <div class="hud-stat-box speed-box">
+        <div class="stat-label">SPEED</div>
+        <div class="speed-readout">
+          <span id="hud-speed" class="stat-value neon-cyan">180</span>
+          <span class="unit">KM/H</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Gauge Bars (Left & Right) -->
+    <div class="hud-status-bars">
+      <!-- Shield Meter -->
+      <div class="hud-gauge">
+        <div class="gauge-header">
+          <span>SHIELD MATRIX</span>
+          <span id="hud-shield-text" class="gauge-status">ACTIVE</span>
+        </div>
+        <div class="gauge-track">
+          <div id="hud-shield-bar" class="gauge-fill shield-fill" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- Nitro Meter -->
+      <div class="hud-gauge">
+        <div class="gauge-header">
+          <span>NITRO DRIVE</span>
+          <span id="hud-nitro-text" class="gauge-status">READY [SPACE]</span>
+        </div>
+        <div class="gauge-track">
+          <div id="hud-nitro-bar" class="gauge-fill nitro-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Power-up Badges Container -->
+    <div id="hud-powerups" class="powerup-container"></div>
+  </div>
+
+  <!-- PAUSE MENU -->
+  <div id="pause-screen" class="ui-screen hidden">
+    <div class="cyber-card pause-card">
+      <h2 class="cyber-heading">SYSTEM PAUSED</h2>
+      
+      <div class="pause-actions">
+        <button id="btn-resume" class="cyber-button primary">RESUME FLIGHT</button>
+        <button id="btn-restart-pause" class="cyber-button secondary">RESTART RUN</button>
+        <button id="btn-audio-toggle" class="cyber-button outline">AUDIO: ON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER SCREEN -->
+  <div id="game-over-screen" class="ui-screen hidden">
+    <div class="cyber-card gameover-card">
+      <h2 class="cyber-title glitch-danger" data-text="CRASH DETECTED">CRASH DETECTED</h2>
+      <div class="cyber-subtitle danger">HOVERCRAFT DESTROYED</div>
+
+      <div class="gameover-stats">
+        <div class="go-stat">
+          <span>FINAL SCORE</span>
+          <strong id="go-score">0</strong>
+        </div>
+        <div class="go-stat highlight">
+          <span>HIGH SCORE</span>
+          <strong id="go-high-score">0</strong>
+        </div>
+        <div class="go-stat">
+          <span>DISTANCE</span>
+          <strong id="go-distance">0m</strong>
+        </div>
+        <div class="go-stat">
+          <span>DATA CORES</span>
+          <strong id="go-cores">0</strong>
+        </div>
+        <div class="go-stat">
+          <span>MAX SPEED</span>
+          <strong id="go-max-speed">0 km/h</strong>
+        </div>
+      </div>
+
+      <div class="gameover-actions">
+        <button id="btn-retry" class="cyber-button primary">
+          <span class="btn-text">RE-LAUNCH (AGAIN)</span>
+        </button>
+        <button id="btn-menu" class="cyber-button outline">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Game Script Entry -->
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
